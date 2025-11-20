@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Стены и башни Таллинна</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+    <style>
+        #map { height: 600px; width: 100%; }
+        body { font-family: Arial, sans-serif; margin: 20px; }
+
+        /* --- 1. НОВАЯ УНИКАЛЬНАЯ ИКОНКА: БАШНЯ С ЗУБЦАМИ --- */
+        .custom-icon-tower {
+            background-color: #f15c05; /* Цвет: Оранжевый */
+            width: 18px;
+            height: 32px; /* Чуть выше, чем шире */
+            /* Рисуем зубцы сверху с помощью clip-path */
+            clip-path: polygon(
+        0% 0%,    /* Левый верх */
+        20% 0%,   /* 1. Конец первого зубца */
+        20% 25%,  /* Вниз (углубили до 25%) */
+        40% 25%,  /* Вправо по дну ямы */
+        40% 0%,   /* Вверх */
+        60% 0%,   /* 2. Конец второго зубца */
+        60% 25%,  /* Вниз */
+        80% 25%,  /* Вправо по дну ямы */
+        80% 0%,   /* Вверх */
+        100% 0%,  /* 3. Конец третьего зубца */
+        100% 100%, /* Правый низ */
+        0% 100%    /* Левый низ */
+    );
+            /* Добавим легкую прозрачность, если хотите видеть карту под ней, или уберите opacity */
+            opacity: 0.9;
+        }
+
+        /* --- 2. ГЕОМЕТРИЧЕСКИЕ ФИГУРЫ (Старые) --- */
+        .custom-icon-square {
+            background-color: red;
+            width: 20px; height: 20px;
+            border: 1px solid black;
+        }
+        .custom-icon-triangle {
+            width: 0; height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-bottom: 24px solid blue;
+        }
+        .custom-icon-triangle-yellow {
+            width: 0; height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-bottom: 24px solid yellow;
+            filter: drop-shadow(0 0 2px rgba(0,0,0,0.5));
+        }
+
+        /* --- 3. ЭМОДЗИ ИКОНКИ --- */
+        .emoji-icon {
+            font-size: 30px;
+            text-align: center;
+            line-height: 30px;
+            background: none;
+            border: none;
+            text-shadow: 0px 0px 3px white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Карта Таллинна: Новые башни</h1>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        // Инициализация карты
+        var map = L.map('map').setView([59.438, 24.745], 15);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        // --- БИБЛИОТЕКА ИКОНОК ---
+
+        // 1. Новая иконка "Башня с зубцами"
+        var towerIcon = L.divIcon({ 
+            className: 'custom-icon-tower', 
+            iconSize: [24, 32],   // Размер (ширина, высота)
+            iconAnchor: [12, 32], // Точка привязки (середина ширины, самый низ высоты)
+            popupAnchor: [0, -32] // Попап над башней
+        });
+
+        // 2. Геометрия
+        var squareIcon = L.divIcon({ className: 'custom-icon-square', iconSize: [20, 20], popupAnchor: [0, -10] });
+        var triangleIcon = L.divIcon({ className: 'custom-icon-triangle', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -15] });
+        var yellowTriangleIcon = L.divIcon({ className: 'custom-icon-triangle-yellow', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -15] });
+
+        // 3. Эмодзи (Ваш список)
+        var ghostIcon = L.divIcon({ className: 'emoji-icon', html: '👻', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -10] });
+        var castleIcon = L.divIcon({ className: 'emoji-icon', html: '🏰', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -10] });
+        var bombIcon = L.divIcon({ className: 'emoji-icon', html: '💣', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -10] });
+        var gateIcon = L.divIcon({ className: 'emoji-icon', html: '🚪', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -10] });
+        var coffeeIcon = L.divIcon({ className: 'emoji-icon', html: '☕', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -10] });
+        var flagIcon = L.divIcon({ className: 'emoji-icon', html: '🇪🇪', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -10] });
+        var historicIcon = L.divIcon({ className: 'emoji-icon', html: '🏛️', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -10] });
+        var archiveIcon = L.divIcon({ className: 'emoji-icon', html: '📜', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -10] });
+        var sweetIcon = L.divIcon({ className: 'emoji-icon', html: '🍰', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -10] });
+        var bellIcon = L.divIcon({ className: 'emoji-icon', html: '🔔', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -10] });
+
+
+        // --- НАНЕСЕНИЕ ТОЧЕК НА КАРТУ ---
+
+        // 1. Kiek in de Kök -> towerIcon
+        L.marker([59.434741, 24.741377], {icon: towerIcon}).addTo(map)
+            .bindPopup("<b>Kiek in de Kök</b><br>В башне работает музей");
+
+        // 2. Neitsitorn (Привидение)
+        L.marker([59.4369, 24.7435], {icon: towerIcon}).addTo(map)
+            .bindPopup("<b>Neitsitorn</b><br>Здесь обитают привидения!");
+
+        // 3. Nunne / Mündi Torn
+        L.marker([59.4365, 24.7448], {icon: towerIcon}).addTo(map)
+            .bindPopup("<b>Pikk Hermann</b><br>Главный флаг Эстонии");
+
+        // 4. Толстая Маргарита (Замок)
+        L.marker([59.4378, 24.7535], {icon: towerIcon}).addTo(map)
+            .bindPopup("<b>Толстая Маргарита</b><br>Морской музей");
+
+        // 5. Вируские ворота (Ворота)
+        L.marker([59.4366, 24.7500], {icon: gateIcon}).addTo(map)
+            .bindPopup("<b>Вируские ворота</b><br>Главный вход в Старый город");
+
+        // 6. Башня Эппинг (Бомба)
+        L.marker([59.4412, 24.7475], {icon: bombIcon}).addTo(map)
+            .bindPopup("<b>Башня Эппинг</b><br>Интерактивный музей");
+
+        // 7. Assauwe torn 
+        L.marker([59.43489792007767, 24.74513803561285], {icon: towerIcon}).addTo(map)
+            .bindPopup("<b>Башня Ассауве</b><br>
+        <a href="https://vaatavanalinna.ee/ru/assauwe-torn/" target="_blank">
+            Сайт
+        </a>);
+
+        // 8. Церковь Олевисте (Колокольня)
+        L.marker([59.4413, 24.7478], {icon: bellIcon}).addTo(map)
+            .bindPopup("<b>Церковь Олевисте</b><br>Самая высокая в средневековье");
+
+    </script>
+</body>
+</html>
